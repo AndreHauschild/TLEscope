@@ -530,16 +530,24 @@ void DrawSceneIsl(SceneContext *sctx, AppConfig *cfg)
                 if (Vector3Length(pos3d1)<1 || Vector3Length(pos3d2)<1)
                     continue;
 
-                /* Draw ISL connections with depth test and depth mask enabled */
-                rlDrawRenderBatchActive();
-				DrawLine3D(pos3d1, pos3d2, ApplyAlpha(RED, 1.0f));
-                rlDrawRenderBatchActive();
+                if (sctx->is_2d_view)
+                {
+                    // TODO: implement link drawing in 2D map display
+                    continue;
+                }
+                else
+                {
+                    /* Draw ISL connections with depth test and depth mask enabled */
+                    rlDrawRenderBatchActive();
+                    DrawLine3D(pos3d1, pos3d2, ApplyAlpha(RED, 1.0f));
+                    rlDrawRenderBatchActive();
+                }
             }
         }
     }
 
 #if DEBUG > 0
-    if (sctx->active_sat && sctx->active_sat->is_active)
+    if (!sctx->is_2d_view && sctx->active_sat && sctx->active_sat->is_active)
     {
         for (int i = 0; i < sat_count; i++)
         {
