@@ -18,6 +18,7 @@
 #include "core/config.h"
 #include "core/theme.h"
 #include "data/storage.h"
+#include "render/map_view.h"
 #include "tools.h"
 #include "tools_common.h"
 #include "tools_registry.h"
@@ -337,7 +338,7 @@ void DrawPanelIsl(UIContext *ctx, AppConfig *cfg)
     bool showIsl = ToolSettingGetBool(cfg, "isl.enabled", false);
     bool prev = showIsl;
     DrawIslCheckbox("Show Links", &showIsl, ICON_FA_ARROW_RIGHT_ARROW_LEFT,
-                    "Show a ISL connections based on a scheduler file (3D only)");
+                    "Show ISL connections based on a scheduler file");
     if (showIsl!=prev)
         ToolSettingSetBool(cfg, "isl.enabled", showIsl);
     DrawScopeCombo("##label_mode", ISL_KEY_MODE, ISL_MODE_ALL,
@@ -532,8 +533,31 @@ void DrawSceneIsl(SceneContext *sctx, AppConfig *cfg)
 
                 if (sctx->is_2d_view)
                 {
-                    // TODO: implement link drawing in 2D map display
-                    continue;
+                    float x1, y1, x2, y2;
+                    get_map_coordinates(pos3d1, sctx->gmst_deg,
+                                        sctx->earth_rotation_offset, sctx->map_w, sctx->map_h,
+                                        &x1, &y1);
+                    get_map_coordinates(pos3d2, sctx->gmst_deg,
+                                        sctx->earth_rotation_offset, sctx->map_w, sctx->map_h,
+                                        &x2, &y2);
+
+                    /* take the short way across the map seam */
+                    if (x2 - x1 > sctx->map_w * 0.5f)
+                        x2 -= sctx->map_w;
+                    else if (x1 - x2 > sctx->map_w * 0.5f)
+                        x2 += sctx->map_w;
+
+                    int first_copy = 0, last_copy = 0;
+                    MapVisibleCopyRange(*sctx->camera2d, sctx->map_w, &first_copy, &last_copy);
+
+                    const float thickness = 1.0f / sctx->camera2d->zoom;
+                    for (int k = first_copy - 1; k <= last_copy + 1; k++)
+                    {
+                        const float x_off = k * sctx->map_w;
+                        DrawLineEx((Vector2){x1 + x_off, y1},
+                                   (Vector2){x2 + x_off, y2},
+                                   thickness, RED);
+                    }
                 }
                 else
                 {
