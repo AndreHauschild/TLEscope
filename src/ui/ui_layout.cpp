@@ -1381,7 +1381,7 @@ void DrawSettingsModal(UIContext *ctx, AppConfig *cfg)
                                         ImVec2(UIPx(420.0f),
                                                ImGui::GetIO().DisplaySize.y - UIPx(48.0f)));
     ImGui::SetNextWindowPos(ImVec2((float)GetScreenWidth() * 0.5f, (float)GetScreenHeight() * 0.5f),
-                            ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+                            ImGuiCond_Always, ImVec2(0.5f, 0.5f));
 
     /* p_open draws a native close button; clicking it clears settings_open */
     bool *p_open = &g_layout.settings_open;
@@ -1746,6 +1746,14 @@ void DrawSettingsModal(UIContext *ctx, AppConfig *cfg)
         /* ---- Advanced section (niche / experimental options) ------------- */
         if (ImGui::CollapsingHeader("Advanced"))
         {
+            /* master switch: reveals specialist/experimental UI across the app */
+            if (ImGui::Checkbox("Advanced Mode", &cfg->advanced_mode))
+                SaveAppConfig("settings.json", cfg);
+            if (ImGui::IsItemHovered())
+                ImGui::SetTooltip("Reveal specialist UI elements, such as the JPL Horizons data source importer.\nOff by default; the rest of this section stays available either way.");
+
+            ImGui::Separator();
+
             /* Expo Mode sub-group */
             ImGui::TextDisabled("Expo Mode");
 
@@ -1873,14 +1881,6 @@ void DrawSettingsModal(UIContext *ctx, AppConfig *cfg)
 
         /* ---- Buttons ----------------------------------------------------- */
         ImGui::Separator();
-
-        if (ImGui::Button("Launch Tutorial", ImVec2(UIPx(140.0f), 0)))
-        {
-            g_layout.settings_open = false;
-            ImGui::CloseCurrentPopup();
-            TutorialLaunch(cfg);
-        }
-        if (ImGui::IsItemHovered()) ImGui::SetTooltip("Replay the first-boot walkthrough");
 
         if (ImGui::Button("Save Settings", ImVec2(UIPx(140.0f), 0)))
         {
